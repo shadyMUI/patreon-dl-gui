@@ -52,12 +52,29 @@ jobs:
       - name: Create zip
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $name = "patreon-dl-gui-$version-win-x64"
-          Rename-Item -Path "out\patreon-dl-gui-win32-x64" -NewName $name
+          # Rename-Item would only rename inside out\, so stage the app under the
+          # name the zip has to contain.
+          $appDir = Get-ChildItem -Path out -Directory |
+            Where-Object { $_.Name -like 'patreon-dl-gui-*' } |
+            Select-Object -First 1
+          if (-not $appDir) {
+            throw "No packaged app found under out/"
+          }
+          $stage = Join-Path $env:RUNNER_TEMP 'stage'
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -Path $appDir.FullName -Destination (Join-Path $stage $name) -Recurse
+          Push-Location $stage
           & "$env:ProgramFiles\7-Zip\7z.exe" a -tzip -mx5 "$name.zip" $name
+          if ($LASTEXITCODE -ne 0) {
+            Pop-Location
+            throw "7z exited with $LASTEXITCODE"
+          }
+          Pop-Location
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Move-Item "$name.zip" dist\
+          Move-Item (Join-Path $stage "$name.zip") dist\
           Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:

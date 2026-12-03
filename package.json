@@ -11,6 +11,7 @@
     "package": "cross-env-shell FORGE_PHASE=package \"npm run prepare && electron-forge package\"",
     "make": "cross-env-shell FORGE_PHASE=make \"npm run prepare && electron-forge make\"",
     "publish": "npm run prepare && electron-forge publish",
+    "layout:apply": "node scripts/apply-post-layout.mjs",
     "lint": "npx eslint ./src",
     "lint:fix": "npx eslint ./src --fix",
     "prettify": "prettier --write ./src"
@@ -35,6 +36,7 @@
     "@electron/rebuild": "^3.2.9",
     "@eslint/js": "^9.20.0",
     "@types/dateformat": "^5.0.3",
+    "@types/fs-extra": "^11.0.4",
     "@types/lodash": "^4.17.15",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",

@@ -11,6 +11,7 @@
     "package": "cross-env-shell FORGE_PHASE=package \"npm run prepare && electron-forge package\"",
     "make": "cross-env-shell FORGE_PHASE=make \"npm run prepare && electron-forge make\"",
     "publish": "npm run prepare && electron-forge publish",
+    "layout:apply": "node scripts/apply-post-layout.mjs",
     "lint": "npx eslint ./src",
     "lint:fix": "npx eslint ./src --fix",
     "prettify": "prettier --write ./src"

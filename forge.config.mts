@@ -139,6 +139,12 @@ const config: ForgeConfig = {
         execSync('npm install --omit=dev', { cwd: appDir, stdio: 'inherit' });
         // Rebuild better-sqlite3 to prevent NODE_MODULE_VERSION mismatch
         execSync('npx electron-rebuild', { cwd: appDir, stdio: 'inherit' });
+        // Apply the post folder layout (description/, preview/, comments/) to
+        // the patreon-dl copy shipped with the app.
+        execSync(
+          `node "${path.join(__dirname, 'scripts/apply-post-layout.mjs')}" "${appDir}"`,
+          { stdio: 'inherit' }
+        );
       }
     },
     async postMake(config, makeResults) {
